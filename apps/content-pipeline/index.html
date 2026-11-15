@@ -12,7 +12,14 @@ video{width:100%;aspect-ratio:9/16;background:#000;border-radius:6px;display:blo
 ol{margin:10px 0 0;padding-left:20px}li{margin-bottom:8px}
 h2{font:500 15px "JetBrains Mono",monospace;margin:0 0 6px}p{margin:0}.muted{color:var(--muted)}
 code{font:13px "JetBrains Mono",monospace;background:var(--hover);padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}
-@media(max-width:720px){.grid{grid-template-columns:1fr}.stages{grid-template-columns:1fr 1fr}video{max-width:300px;margin:auto}}
+.lines{list-style:none;padding:0;margin:12px 0 0}.lines li{padding:8px 10px;border:1px solid transparent;border-radius:4px;margin-bottom:4px}
+.lines .role{display:block;font:11px "JetBrains Mono",monospace;color:var(--accent);letter-spacing:.04em;margin-bottom:2px}
+.lines li.seek{cursor:pointer}.lines li.seek:hover{background:var(--hover)}.lines li.on{border-color:var(--accent);background:var(--hover)}
+.spec{margin:12px 0;display:flex;flex-wrap:wrap;gap:6px}.tl{display:flex;gap:3px;margin:8px 0 10px}
+.tlseg{all:unset;box-sizing:border-box;cursor:pointer;height:40px;min-width:22px;background:var(--hover);border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;font:11px "JetBrains Mono",monospace;color:var(--muted)}
+.tlseg:hover{color:var(--fg)}.tlseg.on{border-color:var(--accent);color:var(--fg);background:var(--surface)}.tlseg:focus-visible{outline:2px solid var(--accent)}
+.now{min-height:3em}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stages{grid-template-columns:1fr 1fr}video{max-width:240px;margin:auto}}
 </style></head><body><div class="wrap">
 <a class="back" href="/#projects">&larr; shantanusirjoshi.com</a>
 <h1>Content Pipeline<span>_</span></h1>
@@ -27,11 +34,17 @@ code{font:13px "JetBrains Mono",monospace;background:var(--hover);padding:2px 5p
 </div>
 <script>
 const TOPICS={"senna":{label:"Ayrton Senna",file:"senna.mp4",facts:["Ayrton Senna won three Formula 1 World Championships, in 1988, 1990, and 1991, all with McLaren.", "Senna set a career record for pole positions that stood for over a decade after his death.", "He died in a crash at the 1994 San Marino Grand Prix at Imola, a weekend that led to sweeping F1 safety reforms.", "Senna was famous for his qualifying pace in wet conditions, earning him a reputation as the best wet weather driver of his era.", "He and Alain Prost had one of the most intense rivalries in F1 history while teammates at McLaren in 1988 and 1989."]},"monaco-gp":{label:"Monaco GP",file:"monaco-gp.mp4",facts:["The Monaco Grand Prix has been run since 1929, making it one of the oldest races in motorsport.", "The circuit is just over 3.3 kilometers, the shortest on the current F1 calendar.", "Overtaking is famously difficult at Monaco, qualifying position often decides the race result.", "Ayrton Senna won the Monaco Grand Prix six times, a record that still stands.", "The race runs through the streets of Monte Carlo, past the harbor where spectators watch from yachts."]}};
+const SCRIPT={"senna": {"lines": ["Here's why this still matters in Formula 1 today.", "Ayrton Senna won three Formula 1 World Championships, in 1988, 1990, and 1991, all with McLaren.", "Senna set a career record for pole positions that stood for over a decade after his death.", "He died in a crash at the 1994 San Marino Grand Prix at Imola, a weekend that led to sweeping F1 safety reforms.", "Senna was famous for his qualifying pace in wet conditions, earning him a reputation as the best wet weather driver of his era.", "He and Alain Prost had one of the most intense rivalries in F1 history while teammates at McLaren in 1988 and 1989.", "Follow for more Formula 1 history, one fact at a time."], "starts": [0, 3.5, 13.5, 18.5, 27, 34.5, 43.5], "dur": 47.14}, "monaco-gp": {"lines": ["This moment changed Formula 1 forever.", "The Monaco Grand Prix has been run since 1929, making it one of the oldest races in motorsport.", "The circuit is just over 3.3 kilometers, the shortest on the current F1 calendar.", "Overtaking is famously difficult at Monaco, qualifying position often decides the race result.", "Ayrton Senna won the Monaco Grand Prix six times, a record that still stands.", "The race runs through the streets of Monte Carlo, past the harbor where spectators watch from yachts.", "Follow for more Formula 1 history, one fact at a time."], "starts": [0, 3, 10, 16, 22, 27, 33], "dur": 37.01}};
 const STAGES=[["Research","research.py","Pulls verified facts for the topic. The source swaps with one environment variable: curated facts or a live F1 API.",t=>list(t.facts)],
-["Script","script_gen.py","Turns the facts into a 30 to 45 second spoken script. Works from a template or an LLM, chosen the same way.",()=>""],
-["Voice","tts.py","Renders each line to narration audio, with local text to speech by default.",()=>""],
-["Video","video.py","Draws a caption card for each line, syncs it to the audio and stitches a 1080 by 1920 mp4 with ffmpeg.",()=>""],
+["Script","script_gen.py","Turns the facts into a 30 to 45 second spoken script: a hook, one line per fact, and a closing line. Works from a template or an LLM, chosen the same way.",()=>lineList(false)],
+["Voice","tts.py","Renders each line to its own narration clip with local text to speech. Each clip's length sets how long its caption stays on screen. Tap a line to hear it.",()=>lineList(true)],
+["Video","video.py","Draws a caption card for each line, holds it for exactly the length of its narration, and stitches a 1080 by 1920 mp4 with ffmpeg.",()=>timeline()],
 ["Metadata","metadata.py","Generates the title, caption and hashtags that ship with the clip.",t=>`<p style="margin-top:12px"><code>#F1 #Formula1 #F1Facts #Motorsport ${t.tag}</code></p>`]];
+const ROLE=i=>i===0?"Hook":i===6?"Close":"Fact "+i;
+const fmt=x=>{x=Math.round(x*10)/10;const m=Math.floor(x/60),r=(x-m*60).toFixed(1);return m+":"+(r<10?"0":"")+r};
+const seg=i=>{const c=SCRIPT[topic],a=c.starts[i],b=i+1<c.starts.length?c.starts[i+1]:c.dur;return [a,b]};
+function lineList(timed){const c=SCRIPT[topic];return `<ol class="lines">`+c.lines.map((l,i)=>{const [a,b]=seg(i);return `<li data-i="${i}"${timed?' class="seek" tabindex="0" role="button"':''}><span class="role">${ROLE(i)}${timed?` · ${fmt(a)} · ${(b-a).toFixed(1)}s`:''}</span>${esc(l)}</li>`}).join("")+`</ol>`}
+function timeline(){const c=SCRIPT[topic];return `<p class="spec"><code>1080 × 1920</code> <code>${c.lines.length} caption cards</code> <code>${c.dur.toFixed(1)}s</code></p><div class="tl">`+c.lines.map((l,i)=>{const [a,b]=seg(i);return `<button class="tlseg seek" data-i="${i}" style="flex:${(b-a).toFixed(2)}" title="${ROLE(i)}: ${fmt(a)}"><span>${i+1}</span></button>`}).join("")+`</div><p class="muted now" id="now">Press play or tap a segment.</p>`}
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const list=f=>"<ol>"+f.map(x=>`<li>${esc(x)}</li>`).join("")+"</ol>";
 TOPICS["senna"].tag="#Senna";TOPICS["monaco-gp"].tag="#MonacoGp";
@@ -41,7 +54,15 @@ $("stages").innerHTML=STAGES.map((s,i)=>`<button class="stage" data-i="${i}"><b>
 function draw(load){const t=TOPICS[topic],s=STAGES[stage];
  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===topic));
  document.querySelectorAll(".stage").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===stage));
- $("st").textContent=s[0]+" // "+s[1];$("sd").textContent=s[2];$("extra").innerHTML=s[3](t);if(load)$("v").src=t.file;}
+ $("st").textContent=s[0]+" // "+s[1];$("sd").textContent=s[2];$("extra").innerHTML=s[3](t);if(load)$("v").src=t.file;mark();}
+function cur(){const c=SCRIPT[topic],x=$("v").currentTime;let i=0;c.starts.forEach((a,j)=>{if(x>=a)i=j});return i}
+function mark(){const v=$("v"),i=cur(),live=!v.paused||v.currentTime>0;
+ document.querySelectorAll("#extra [data-i]").forEach(e=>e.classList.toggle("on",live&&+e.dataset.i===i));
+ const n=$("now");if(n&&live)n.textContent=ROLE(i)+": "+SCRIPT[topic].lines[i];}
+function seek(i){const v=$("v");v.currentTime=SCRIPT[topic].starts[i]+0.05;v.play().catch(()=>{});mark()}
+$("v").addEventListener("timeupdate",mark);
+$("extra").onclick=e=>{const b=e.target.closest(".seek");if(b)seek(+b.dataset.i)};
+$("extra").onkeydown=e=>{const b=e.target.closest(".seek");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();seek(+b.dataset.i)}};
 $("topics").onclick=e=>{const k=e.target.dataset.k;if(k){topic=k;draw(true)}};
 $("stages").onclick=e=>{const b=e.target.closest(".stage");if(b){stage=+b.dataset.i;draw()}};
 draw(true);
