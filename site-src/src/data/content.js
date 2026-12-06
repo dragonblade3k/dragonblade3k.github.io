@@ -29,7 +29,7 @@ export const PROJECTS = [
       "Scores uncapped Indian cricketers for the IPL 2027 auction, tested on past auctions it never saw.",
     tech: ["Python", "Cricsheet", "BCCI data"],
     metrics: [
-      ["players scored", "315"],
+      ["players scored", "192"],
       ["AUC, unseen auctions", "0.65 to 0.68"],
     ],
     app: "/apps/ipl-auction-scout/",
