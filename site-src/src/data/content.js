@@ -68,7 +68,7 @@ export const EDUCATION = [
     id: "EDU.01",
     degree: "MS, Computer Science",
     school: "University of Southern California",
-    detail: "May 2027 · GPA 3.62",
+    detail: "May 2027 · GPA 3.72",
   },
   {
     id: "EDU.02",

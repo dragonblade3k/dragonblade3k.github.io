@@ -15,7 +15,7 @@ export const About = () => (
       <Reveal className="md:col-span-7 space-y-5 text-base leading-relaxed text-muted">
         <p>
           I&rsquo;m a backend-first engineer finishing an MS in Computer Science
-          at USC (May 2027, GPA <span className="tnum">3.62</span>). Before
+          at USC (May 2027, GPA <span className="tnum">3.72</span>). Before
           moving to Los Angeles, I spent a year and a half as a Systems Engineer
           at TCS in Mumbai, on a three-person team building settlement services
           for NSDL, India&rsquo;s national securities depository. Three people
