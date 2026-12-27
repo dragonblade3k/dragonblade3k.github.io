@@ -43,7 +43,7 @@ export const PROJECTS = [
     tech: ["Python", "Ollama", "ffmpeg"],
     metrics: [
       ["stages", "5"],
-      ["tests", "202"],
+      ["tests", "211"],
     ],
     app: "/apps/content-pipeline/",
     url: "https://github.com/dragonblade3k/content-pipeline",
